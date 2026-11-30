@@ -68,3 +68,36 @@ El servidor dura 3600 segundos por token según la guía y no tiene refresh. Al 
 Cuentas **solo de laboratorio**: `admin` (ADMIN), `vendedor` (VENDEDOR), `almacen` (ALMACENERO), con las claves del docente. No se incluyen claves en producción. El emulador Android accede a PharmaSoft en `http://10.0.2.2:8080`; para iOS Simulator se usa `http://localhost:8080` y se requiere macOS/Xcode. En teléfono físico debe configurarse una dirección alcanzable con TLS.
 
 **Limitaciones:** la rama previa solo tenía inventario simulado y pantallas vacías de clientes/pedidos. Se incorporó lectura y creación protegida de productos usando categoría; clientes y ventas aún no hacen operaciones REST. La matriz POST de la guía requiere completar los CRUD REST de sesiones anteriores. Véase [la documentación de sesión 10](docs/sesion10/README.md), [informe](docs/sesion10/informe/INFORME_TECNICO.md), [manual](docs/sesion10/MANUAL_USUARIO.md) y [cotejo](docs/sesion10/LISTA_COTEJO.md).
+
+## Tecnologías
+
+- Kotlin Multiplatform (módulo `shared`) y Compose Multiplatform 1.11.1 (interfaz común)
+- Ktor (cliente HTTP con ContentNegotiation, DefaultRequest, Bearer Auth y Logging)
+- Android Gradle Plugin 9.3.1; `minSdk` 24 y `targetSdk` 36
+- Almacenamiento seguro del token: Android Keystore (AES-GCM) en Android; Keychain en iOS
+- Pruebas: `commonTest`, `androidHostTest`, `iosTest` y una prueba de la interfaz de escritorio
+
+## Requisitos
+
+- JDK 17 o superior (los módulos `shared` y `desktopApp` compilan con target JVM 17)
+- Android Studio o el SDK de Android con la plataforma 36, para la app Android
+- macOS con Xcode, para la app iOS
+- Backend PharmaSoft en ejecución para el modo con servidor real (ver endpoints abajo)
+
+## Variables de entorno
+
+No se usan variables de entorno. La dirección del backend se indica al ejecutar el escritorio con `--backend=<URL>`; en Android se configura en el código de la app (`http://10.0.2.2:8080` para el emulador). Las credenciales se introducen en la pantalla de inicio de sesión.
+
+## Endpoints consumidos (PharmaSoft)
+
+| Método | Ruta | Uso |
+| --- | --- | --- |
+| POST | `/api/v1/auth/login` | Inicio de sesión; devuelve el JWT |
+| GET | `/api/v1/auth/me` | Validación de la sesión guardada al abrir la app |
+| GET | `/api/v1/productos` | Catálogo de productos (lectura) |
+| POST | `/api/v1/productos` | Creación de productos (la UI muestra esta acción con el permiso `CATALOGO_ESCRIBIR`; el backend mantiene la autorización definitiva) |
+| GET | `/api/v1/categorias` | Categorías de productos |
+
+## Autor
+
+**Pardave03**
